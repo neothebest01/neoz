@@ -15,6 +15,7 @@ uniform float uAspect;
 uniform float uScroll;
 uniform float uQuality;
 uniform float uParticles;
+uniform float uBass;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -58,7 +59,7 @@ void main() {
   float radius = length(q);
   float azimuth = atan(q.y, q.x);
   float outside = smoothstep(horizon - 0.003, horizon + 0.007, radius);
-  float inclination = 0.173 + uPointer.y * 0.029;
+  float inclination = 0.173 + uPointer.y * 0.029 + uBass * 0.028;
   float diskPlane = q.y + 0.055 * band(q.x, 0.39);
   vec2 flattened = vec2(q.x, diskPlane / inclination);
   float diskRadius = length(flattened);
@@ -110,7 +111,8 @@ void main() {
 
   vec2 deflection = p * (1.0 + 0.038 / max(dot(p, p), 0.13));
   float stars = starlight(deflection) * outside;
-  float exposure = diskLight * 2.8 + lensLight * 2.3 + photonRing * 1.4 + haze + dust * 0.65;
+  float exposure = diskLight * (2.8 + uBass * 1.15) + lensLight * (2.3 + uBass * 0.75)
+    + photonRing * (1.4 + uBass * 0.7) + haze + dust * 0.65;
   float light = 1.0 - exp(-max(0.0, exposure));
   float background = mix(0.006, 0.0196, outside);
   gl_FragColor = vec4(vec3(background + light * 0.97 + stars), 1.0);

@@ -2,7 +2,7 @@ const siteName = "neoz.lol";
 
 export const site = {
   name: siteName,
-  title: "NeoZ — Beyond the Void",
+  title: "NeoZ - Main",
   description: "Personal website of Neo. Explore my identity, projects, and digital experiences.",
   domain: `https://${siteName}`,
   brand: "NeoZ",

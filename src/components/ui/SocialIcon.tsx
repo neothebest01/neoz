@@ -1,8 +1,14 @@
 import { Link2, Mail } from "lucide-react";
-import { siDiscord, siGithub, siSpotify, siTiktok } from "simple-icons";
+import { siDiscord, siFacebook, siGithub, siSpotify, siTiktok } from "simple-icons";
 import type { Platform } from "@/config/socials";
 
-const brands = { Discord: siDiscord, GitHub: siGithub, Spotify: siSpotify, TikTok: siTiktok };
+const brands = {
+  Discord: siDiscord,
+  Facebook: siFacebook,
+  GitHub: siGithub,
+  Spotify: siSpotify,
+  TikTok: siTiktok,
+};
 
 export function SocialIcon({ platform, size = 18 }: { platform: Platform; size?: number }) {
   if (platform === "Email") return <Mail size={size} aria-hidden="true" />;

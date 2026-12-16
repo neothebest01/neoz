@@ -1,4 +1,4 @@
-export type Platform = "Discord" | "GitHub" | "Spotify" | "Email" | "TikTok" | "Other";
+export type Platform = "Discord" | "Facebook" | "GitHub" | "Spotify" | "Email" | "TikTok" | "Other";
 
 export type Social = {
   platform: Platform;
@@ -8,7 +8,11 @@ export type Social = {
 };
 
 // Add links you want to publish. Email uses a mailto: link.
-export const socials: Social[] = [];
+export const socials: Social[] = [
+  { platform: "Facebook", url: "https://www.facebook.com/share/1RpNcWCLo3/" },
+  { platform: "GitHub", url: "https://github.com/neothebest01", handle: "@neothebest01" },
+  { platform: "Discord", url: "https://discord.gg/cMCF2aNj" },
+];
 
 export function safeLink(value?: string, allowEmail = false): string | undefined {
   if (!value) return;

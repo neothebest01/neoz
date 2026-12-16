@@ -6,15 +6,26 @@ test("renders English content, metadata and a working motion-safe fallback", asy
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Hi, I’mNeo\./);
+  await expect(page.getByRole("heading", { name: "What I’m working on" })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://neoz.lol");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.locator(".black-hole-still")).toBeVisible();
   await expect(page.locator(".black-hole-still")).toHaveAttribute("src", "/images/black-hole.svg");
   await expect.poll(() => page.locator(".black-hole-still").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator(".black-hole canvas")).toHaveCount(0);
-  await expect(page.getByText("Contact links will appear here when available.")).toBeVisible();
+  const contacts = page.locator("#contact");
+  await expect(contacts.getByRole("link", { name: "Facebook" })).toHaveAttribute(
+    "href", "https://www.facebook.com/share/1RpNcWCLo3/",
+  );
+  await expect(contacts.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+    "href", "https://github.com/neothebest01",
+  );
+  await expect(contacts.getByRole("link", { name: "Discord" })).toHaveAttribute(
+    "href", "https://discord.gg/cMCF2aNj",
+  );
   await expect(page.getByRole("heading", { name: "Discord presence" })).toHaveCount(0);
-  await expect(page.getByRole("complementary", { name: "Music player" })).toHaveCount(0);
+  const player = page.getByRole("complementary", { name: "Music player" });
+  await expect(player.getByRole("button", { name: "Play", exact: true })).toBeVisible();
   expect((await page.request.get("/robots.txt")).ok()).toBeTruthy();
   expect(await (await page.request.get("/sitemap.xml")).text()).toContain("https://neoz.lol");
   expect((await page.request.get("/images/social.webp")).ok()).toBeTruthy();
@@ -52,6 +63,7 @@ test("locks the menu, restores focus, jumps to sections and persists preferences
   await expect(page.locator("html")).toHaveAttribute("lang", "vi");
   await page.reload();
   await expect(page.getByRole("heading", { name: "Dự án tiêu biểu." })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(24);
   await page.getByRole("button", { name: "Mở menu" }).click();
   await expect(page.getByRole("checkbox", { name: "Chế độ hiệu năng" })).toBeChecked();
   await page.keyboard.press("Escape");
@@ -101,6 +113,35 @@ test("shows four header links on desktop and tablet, and a hamburger on mobile",
   await page.setViewportSize({ width: 681, height: 800 });
   await expect(header.getByRole("navigation", { name: "Điều hướng" }).getByRole("link")).toHaveText(["Trang chủ", "Giới thiệu", "Dự án", "Liên hệ"]);
   expect(await page.locator("html").evaluate((html) => html.scrollWidth - html.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test("opens the mobile menu with touch when native modal support is unavailable", async ({ browser, baseURL }) => {
+  const page = await browser.newPage({
+    baseURL,
+    viewport: { width: 390, height: 800 },
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  await page.addInitScript(() => {
+    Object.defineProperty(HTMLDialogElement.prototype, "showModal", { value: undefined });
+  });
+  await page.goto("/");
+  await page.evaluate(() => window.scrollTo(0, 420));
+  const trigger = page.getByRole("button", { name: "Open menu" });
+  const dialog = page.getByRole("dialog");
+  await trigger.tap();
+  await expect(dialog).toBeVisible();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("button", { name: "Close menu" })).toBeFocused();
+  await page.touchscreen.tap(10, 120);
+  await expect(dialog).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(420);
+  await trigger.tap();
+  await dialog.getByRole("link", { name: /projects/i }).tap();
+  await expect(page).toHaveURL(/#projects$/);
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Selected projects." })).toBeFocused();
+  await page.close();
 });
 
 test("falls back when a graphics context cannot be created", async ({ page }) => {

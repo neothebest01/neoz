@@ -33,17 +33,26 @@ export function Portfolio({ year }: { year: number }) {
   const [nowPlaying, setNowPlaying] = useState<NowPlaying>();
   const [toast, setToast] = useState<{ text: string }>();
   const reducedMotion = useMedia("(prefers-reduced-motion: reduce)", true);
-  const finePointer = useMedia("(hover: hover) and (pointer: fine)");
+  const finePointer = useMedia("(any-hover: hover) and (any-pointer: fine)");
   const compact = useMedia("(max-width: 800px), (pointer: coarse)");
   const still = reducedMotion || performance;
   const presence = usePresence(site.features.discordPresence ? profile.discordId : undefined);
   const lenis = useRef<Lenis | null>(null);
   const progress = useRef<HTMLDivElement>(null);
+  const bass = useRef(0);
+  const updateBass = useCallback((level: number) => {
+    bass.current = level;
+  }, []);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       setLocale(readPreference("locale") === "vi" ? "vi" : "en");
       setPerformance(readPreference("performance") === "true");
+      // A reload while the menu locks scrolling can restore scrollY to zero.
+      const section = sections.find((entry) => window.location.hash === `#${entry}`);
+      if (window.scrollY === 0 && section && section !== "home") {
+        document.getElementById(section)?.scrollIntoView();
+      }
     });
     return () => cancelAnimationFrame(frame);
   }, []);
@@ -200,6 +209,7 @@ export function Portfolio({ year }: { year: number }) {
           navigate={navigate}
           still={still}
           appearance={compact ? "light" : "full"}
+          bass={bass}
         />
         <About locale={locale} presence={presence} />
         <Projects locale={locale} />
@@ -214,7 +224,15 @@ export function Portfolio({ year }: { year: number }) {
       />
       <ScrollReveal enabled={!still} />
       {site.features.customCursor && !still && finePointer && <Cursor />}
-      {music && <Player locale={locale} tracks={tracks} motion={!still} onChange={setNowPlaying} />}
+      {music && (
+        <Player
+          locale={locale}
+          tracks={tracks}
+          motion={!still}
+          onBass={updateBass}
+          onChange={setNowPlaying}
+        />
+      )}
       {site.features.dynamicIsland && (
         <Island locale={locale} presence={presence} audio={nowPlaying} />
       )}

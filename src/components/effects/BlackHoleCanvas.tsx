@@ -6,11 +6,16 @@ import { Vector2, type ShaderMaterial } from "three";
 import { site } from "@/config/site";
 import { fragmentShader, vertexShader } from "@/shaders/black-hole";
 
-type Props = { appearance: "full" | "light"; root: RefObject<HTMLDivElement | null> };
+type Props = {
+  appearance: "full" | "light";
+  root: RefObject<HTMLDivElement | null>;
+  bass: RefObject<number>;
+};
 
 function Scene({
   appearance,
   root,
+  bass,
   onFrame,
   onLost,
 }: Props & { onFrame: () => void; onLost: () => void }) {
@@ -29,6 +34,7 @@ function Scene({
       uScroll: { value: 0 },
       uQuality: { value: 1 },
       uParticles: { value: site.features.particles ? 1 : 0 },
+      uBass: { value: 0 },
     }),
     [],
   );
@@ -73,6 +79,10 @@ function Scene({
     frameUniforms.uPointer.value.lerp(pointer.current, Math.min(delta * 4, 1));
     const scroll = Math.min(window.scrollY / Math.max(window.innerHeight, 1), 1);
     frameUniforms.uScroll.value = scroll;
+    const level = frameUniforms.uBass.value;
+    const target = bass.current;
+    const response = target > level ? 13 : 5;
+    frameUniforms.uBass.value = level + (target - level) * (1 - Math.exp(-delta * response));
 
     const sample = samples.current;
     if (sample.low || delta >= 0.25 || time.current < 0.35) return;
@@ -102,7 +112,12 @@ function Scene({
   );
 }
 
-export default function BlackHoleCanvas({ active, appearance, root }: Props & { active: boolean }) {
+export default function BlackHoleCanvas({
+  active,
+  appearance,
+  root,
+  bass,
+}: Props & { active: boolean }) {
   const [ready, setReady] = useState(false);
   const [lost, setLost] = useState(false);
   const show = useCallback(() => setReady(true), []);
@@ -120,7 +135,7 @@ export default function BlackHoleCanvas({ active, appearance, root }: Props & { 
         dpr={[1, appearance === "light" ? 1.25 : 1.65]}
         gl={{ alpha: false, antialias: false, powerPreference: "low-power" }}
       >
-        <Scene appearance={appearance} root={root} onFrame={show} onLost={hide} />
+        <Scene appearance={appearance} root={root} bass={bass} onFrame={show} onLost={hide} />
       </Canvas>
     </div>
   );

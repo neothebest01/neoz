@@ -21,7 +21,7 @@ export const tracks: Track[] = [
 ];
 `);
 writeFileSync(resolve(cwd, "src/config/socials.ts"), `
-export type Platform = "Discord" | "GitHub" | "Spotify" | "Email" | "TikTok" | "Other";
+export type Platform = "Discord" | "Facebook" | "GitHub" | "Spotify" | "Email" | "TikTok" | "Other";
 export const configuredSocials = [
   { platform: "Email" as const, label: "Email", url: "mailto:neo@example.test", href: "mailto:neo@example.test", handle: "neo@example.test", copy: "neo@example.test" },
 ];

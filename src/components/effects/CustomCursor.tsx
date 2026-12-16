@@ -21,18 +21,23 @@ export function CustomCursor() {
       y += (targetY - y) * 0.29;
       if (!element) return;
       element.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      element.classList.add("is-visible");
       if (Math.abs(targetX - x) + Math.abs(targetY - y) > 0.15) frame = requestAnimationFrame(draw);
     }
 
     function hide() {
       visible = false;
-      document.documentElement.classList.remove("cursor-active");
+      element?.classList.remove("is-visible");
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
     }
 
     function move(event: PointerEvent) {
-      if (event.pointerType !== "mouse" || !element) return;
+      if (event.pointerType !== "mouse") {
+        hide();
+        return;
+      }
+      if (!element) return;
       const target = event.target;
       const interactive = target instanceof Element && target.closest("a, button");
       const native =
@@ -50,7 +55,6 @@ export function CustomCursor() {
         y = targetY;
         visible = true;
       }
-      document.documentElement.classList.add("cursor-active");
       element.classList.toggle("over-control", Boolean(interactive));
       if (!frame) frame = requestAnimationFrame(draw);
     }
@@ -68,7 +72,6 @@ export function CustomCursor() {
 
   return (
     <div className="custom-cursor" ref={cursor} aria-hidden="true">
-      <i />
       <i />
       <i />
       <i />

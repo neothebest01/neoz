@@ -1,10 +1,21 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { copy, sections, type Locale, type Section } from "@/config/copy";
 import { profile } from "@/config/profile";
 import { site } from "@/config/site";
 import { configuredSocials } from "@/config/socials";
+import { useMedia } from "@/hooks/useMedia";
+
+function dismissDialog(panel: HTMLDialogElement) {
+  if (panel.dataset.fallback) {
+    panel.removeAttribute("open");
+    delete panel.dataset.fallback;
+    panel.dispatchEvent(new Event("close"));
+  } else {
+    panel.close();
+  }
+}
 
 export function NavigationMenu({
   active,
@@ -22,36 +33,45 @@ export function NavigationMenu({
   atHome: boolean;
 }) {
   const t = copy[locale];
+  const [expanded, setExpanded] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const desktopNav = useRef<HTMLElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closingFor = useRef<Section | null>(null);
   const restore = useRef<(() => void) | null>(null);
+  const mobile = useMedia("(max-width: 680px)");
 
   useEffect(() => {
-    const mobile = window.matchMedia("(max-width: 680px)");
-    function closeOnDesktop() {
-      const panel = dialog.current;
-      if (mobile.matches || !panel?.open) return;
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = null;
-      delete panel.dataset.closing;
-      panel.close();
-    }
+    const panel = dialog.current;
+    if (mobile || !panel?.hasAttribute("open")) return;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    delete panel.dataset.closing;
+    dismissDialog(panel);
+  }, [mobile]);
 
-    mobile.addEventListener("change", closeOnDesktop);
-    return () => {
-      mobile.removeEventListener("change", closeOnDesktop);
+  useEffect(
+    () => () => {
       if (timer.current) clearTimeout(timer.current);
       restore.current?.();
-    };
-  }, []);
+    },
+    [],
+  );
 
   function open() {
     const panel = dialog.current;
-    if (!panel || panel.open) return;
+    if (!panel || panel.hasAttribute("open")) return;
     const scroll = window.scrollY;
+    try {
+      panel.showModal?.();
+    } catch {
+      // The fixed panel remains available if this browser cannot enter the top layer.
+    }
+    if (!panel.hasAttribute("open")) {
+      panel.dataset.fallback = "true";
+      panel.setAttribute("open", "");
+    }
     const body = document.body;
     body.style.top = `-${scroll}px`;
     body.classList.add("menu-open");
@@ -62,28 +82,29 @@ export function NavigationMenu({
       restore.current = null;
     };
     closingFor.current = null;
-    panel.showModal();
+    setExpanded(true);
     panel.querySelector<HTMLButtonElement>(".menu-close")?.focus({ preventScroll: true });
   }
 
   function close(section?: Section) {
     const panel = dialog.current;
-    if (!panel || !panel.open || timer.current) return;
+    if (!panel || !panel.hasAttribute("open") || timer.current) return;
     closingFor.current = section ?? null;
     const animate = !performance && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!animate) {
-      panel.close();
+      dismissDialog(panel);
       return;
     }
     panel.dataset.closing = "true";
     timer.current = setTimeout(() => {
       timer.current = null;
       delete panel.dataset.closing;
-      panel.close();
+      dismissDialog(panel);
     }, 600);
   }
 
   function afterClose() {
+    setExpanded(false);
     restore.current?.();
     if (closingFor.current) navigate(closingFor.current);
     else if (trigger.current?.getClientRects().length)
@@ -92,6 +113,23 @@ export function NavigationMenu({
       desktopNav.current
         ?.querySelector<HTMLAnchorElement>('[aria-current="location"]')
         ?.focus({ preventScroll: true });
+  }
+
+  function onDialogKey(event: React.KeyboardEvent<HTMLDialogElement>) {
+    if (!event.currentTarget.dataset.fallback) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    }
+    if (event.key !== "Tab") return;
+    const controls = event.currentTarget.querySelectorAll<HTMLElement>("a[href], button, input");
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    const from = event.shiftKey ? first : last;
+    if (document.activeElement === from) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    }
   }
 
   function follow(event: React.MouseEvent<HTMLAnchorElement>, action: () => void) {
@@ -127,8 +165,10 @@ export function NavigationMenu({
           </nav>
           <button
             className="menu-button mobile-menu-button"
+            type="button"
             ref={trigger}
             aria-label={t.open}
+            aria-expanded={expanded}
             aria-haspopup="dialog"
             aria-controls="site-menu"
             onClick={open}
@@ -143,7 +183,10 @@ export function NavigationMenu({
         id="site-menu"
         className="navigation-dialog"
         ref={dialog}
+        role="dialog"
+        aria-modal="true"
         aria-labelledby="site-menu-title"
+        onKeyDown={onDialogKey}
         onCancel={(event) => {
           event.preventDefault();
           close();
@@ -186,7 +229,9 @@ export function NavigationMenu({
             <div className="navigation-socials">
               {configuredSocials
                 .filter(
-                  (entry) => entry.href && ["Discord", "GitHub", "Email"].includes(entry.platform),
+                  (entry) =>
+                    entry.href &&
+                    ["Discord", "Facebook", "GitHub", "Email"].includes(entry.platform),
                 )
                 .map((entry) => (
                   <a
@@ -207,6 +252,7 @@ export function NavigationMenu({
           </footer>
         </div>
       </dialog>
+      <div className="navigation-fallback-backdrop" aria-hidden="true" onClick={() => close()} />
     </>
   );
 }

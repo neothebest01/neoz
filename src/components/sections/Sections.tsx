@@ -25,9 +25,10 @@ type HeroProps = SectionProps & {
   navigate: Navigate;
   still: boolean;
   appearance: "full" | "light";
+  bass: React.RefObject<number>;
 };
 
-export function Hero({ locale, navigate, still, appearance }: HeroProps) {
+export function Hero({ locale, navigate, still, appearance, bass }: HeroProps) {
   const t = copy[locale];
   return (
     <section className="hero section-frame" id="home" aria-labelledby="home-heading">
@@ -63,7 +64,7 @@ export function Hero({ locale, navigate, still, appearance }: HeroProps) {
           </div>
         </div>
         <figure className="hero-figure">
-          <BlackHole still={still} appearance={appearance} label={t.figure} />
+          <BlackHole still={still} appearance={appearance} label={t.figure} bass={bass} />
           <figcaption className="eyebrow">{t.figure}</figcaption>
         </figure>
       </div>
@@ -84,7 +85,8 @@ export function Hero({ locale, navigate, still, appearance }: HeroProps) {
           {configuredSocials
             .filter(
               (entry) =>
-                entry.href && ["Discord", "GitHub", "Spotify", "Email"].includes(entry.platform),
+                entry.href &&
+                ["Discord", "Facebook", "GitHub", "Spotify", "Email"].includes(entry.platform),
             )
             .map((entry) => (
               <a
@@ -182,6 +184,15 @@ export function About({ locale, presence }: SectionProps & { presence: PresenceV
             </div>
           )}
         </article>
+        {profile.now && (
+          <aside className="now-panel">
+            <h3>
+              <span className="signal" aria-hidden="true" />
+              {t.now}
+            </h3>
+            <p>{profile.now[locale]}</p>
+          </aside>
+        )}
         <DiscordPresence locale={locale} view={presence} />
         {!!profile.skills.length && (
           <aside className="skills-panel">

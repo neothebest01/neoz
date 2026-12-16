@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     alternateLocale: "vi_VN",
     images: [
-      { url: "/images/social.webp", width: 1200, height: 630, alt: "NeoZ — Main" },
+      { url: "/images/social.webp", width: 1200, height: 630, alt: site.title },
     ],
   },
   twitter: {

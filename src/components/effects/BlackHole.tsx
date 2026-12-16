@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { Component, useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { site } from "@/config/site";
 
 const BlackHoleCanvas = dynamic(() => import("./BlackHoleCanvas"), { ssr: false });
@@ -23,10 +23,12 @@ export function BlackHole({
   still,
   appearance,
   label,
+  bass,
 }: {
   still: boolean;
   appearance: "full" | "light";
   label: string;
+  bass: RefObject<number>;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
@@ -69,7 +71,7 @@ export function BlackHole({
       />
       {!still && supported && site.features.blackHole && (
         <GraphicsBoundary>
-          <BlackHoleCanvas active={active} appearance={appearance} root={root} />
+          <BlackHoleCanvas active={active} appearance={appearance} root={root} bass={bass} />
         </GraphicsBoundary>
       )}
     </div>
