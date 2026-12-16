@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
-import { copy, sections, type Locale, type Section } from "@/config/copy";
+import { copy, sectionHref, sections, type Locale, type Section } from "@/config/copy";
 import { profile } from "@/config/profile";
 import { site } from "@/config/site";
 import { configuredSocials } from "@/config/socials";
@@ -145,7 +145,7 @@ export function NavigationMenu({
         <div className="header-inner section-frame">
           <a
             className="brand"
-            href="#home"
+            href={sectionHref("home")}
             aria-label={`${site.name} — ${t.nav.home}`}
             onClick={(event) => follow(event, () => navigate("home"))}
           >
@@ -155,7 +155,7 @@ export function NavigationMenu({
             {sections.map((section) => (
               <a
                 key={section}
-                href={`#${section}`}
+                href={sectionHref(section)}
                 aria-current={section === active ? "location" : undefined}
                 onClick={(event) => follow(event, () => navigate(section))}
               >
@@ -212,7 +212,7 @@ export function NavigationMenu({
               {sections.map((section, index) => (
                 <li key={section} style={{ "--index": index } as React.CSSProperties}>
                   <a
-                    href={`#${section}`}
+                    href={sectionHref(section)}
                     aria-current={section === active ? "location" : undefined}
                     onClick={(event) => follow(event, () => close(section))}
                   >

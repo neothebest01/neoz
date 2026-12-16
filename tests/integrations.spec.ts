@@ -1,5 +1,9 @@
 import { expect, test, type WebSocketRoute } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("neoz.locale", "en"));
+});
+
 const base = "http://127.0.0.1:3124";
 const user = { id: "100000000000000001", username: "fixture", global_name: "Test User" };
 const offline = { discord_user: user, discord_status: "offline", activities: [] };

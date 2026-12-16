@@ -1,21 +1,19 @@
 import Image from "next/image";
 import {
-  ArrowDown,
   ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
   Copy,
-  Globe2,
-  Terminal,
 } from "lucide-react";
-import { BlackHole } from "@/components/effects/BlackHole";
+import { RadiantCore } from "@/components/effects/RadiantCore";
 import { DiscordPresence } from "@/components/discord/DiscordPresence";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { copy, type Locale, type Section } from "@/config/copy";
 import { profile } from "@/config/profile";
 import { projects } from "@/config/projects";
 import { site } from "@/config/site";
-import { configuredSocials, safeLink } from "@/config/socials";
+import { configuredSocials } from "@/config/socials";
+import { ProjectLinks, ProjectStatus } from "./ProjectContent";
 import type { PresenceView } from "@/hooks/usePresence";
 
 export type Navigate = (event: React.MouseEvent<HTMLAnchorElement>, section: Section) => void;
@@ -24,11 +22,10 @@ type SectionProps = { locale: Locale };
 type HeroProps = SectionProps & {
   navigate: Navigate;
   still: boolean;
-  appearance: "full" | "light";
   bass: React.RefObject<number>;
 };
 
-export function Hero({ locale, navigate, still, appearance, bass }: HeroProps) {
+export function Hero({ locale, navigate, still, bass }: HeroProps) {
   const t = copy[locale];
   return (
     <section className="hero section-frame" id="home" aria-labelledby="home-heading">
@@ -64,44 +61,16 @@ export function Hero({ locale, navigate, still, appearance, bass }: HeroProps) {
           </div>
         </div>
         <figure className="hero-figure">
-          <BlackHole still={still} appearance={appearance} label={t.figure} bass={bass} />
-          <figcaption className="eyebrow">{t.figure}</figcaption>
+          <RadiantCore still={still} label={t.figure} bass={bass} />
         </figure>
       </div>
-      <div className="hero-meta">
-        <p className="eyebrow hero-location">
-          <Globe2 size={14} /> {profile.location[locale]} <span aria-hidden="true">/</span>{" "}
-          {profile.timeZone}
-        </p>
-        <a
-          className="eyebrow scroll-cue"
-          href="#about"
-          onClick={(event) => navigate(event, "about")}
-        >
-          {t.scroll}
-          <ArrowDown size={15} />
-        </a>
-        <div className="hero-socials">
-          {configuredSocials
-            .filter(
-              (entry) =>
-                entry.href &&
-                ["Discord", "Facebook", "GitHub", "Spotify", "Email"].includes(entry.platform),
-            )
-            .map((entry) => (
-              <a
-                key={entry.platform}
-                href={entry.href}
-                aria-label={entry.label ?? entry.platform}
-                target={entry.platform === "Email" ? undefined : "_blank"}
-                rel="noopener noreferrer"
-              >
-                <SocialIcon platform={entry.platform} size={16} />
-              </a>
-            ))}
-          <span className="hero-jp" lang="ja">
-            {profile.japaneseName}
-          </span>
+      <div className="hero-ticker" aria-hidden="true" lang="ja">
+        <div className="hero-ticker-track">
+          {[0, 1].map((group) => (
+            <div className="hero-ticker-group" key={group}>
+              {Array.from({ length: 14 }, (_, index) => <span key={index}>{site.japaneseBrand}</span>)}
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -131,7 +100,11 @@ function SectionTitle({
   );
 }
 
-export function About({ locale, presence }: SectionProps & { presence: PresenceView }) {
+export function About({
+  locale,
+  presence,
+  musicPlayer,
+}: SectionProps & { presence: PresenceView; musicPlayer?: React.ReactNode }) {
   const t = copy[locale];
   return (
     <section className="content-section section-frame" id="about" aria-labelledby="about-heading">
@@ -141,9 +114,7 @@ export function About({ locale, presence }: SectionProps & { presence: PresenceV
           <div className="profile-intro">
             <Image src={profile.avatar} width={84} height={84} alt="" className="profile-avatar" />
             <div>
-              <h3>
-                {profile.name} <span lang="ja">{profile.japaneseName}</span>
-              </h3>
+              <h3>{t.information}</h3>
               {profile.username && <p className="minor">@{profile.username}</p>}
               <p>{profile.bio?.[locale] ?? t.role}</p>
             </div>
@@ -174,8 +145,8 @@ export function About({ locale, presence }: SectionProps & { presence: PresenceV
                   <a
                     key={entry.label ?? entry.platform}
                     href={entry.href}
-                    aria-label={entry.label ?? entry.platform}
-                    target={entry.platform === "Email" ? undefined : "_blank"}
+                    aria-label={entry.label ?? (entry.platform === "Phone" ? t.phone : entry.platform)}
+                    target={entry.href?.startsWith("https:") ? "_blank" : undefined}
                     rel="noopener noreferrer"
                   >
                     <SocialIcon platform={entry.platform} />
@@ -194,19 +165,26 @@ export function About({ locale, presence }: SectionProps & { presence: PresenceV
           </aside>
         )}
         <DiscordPresence locale={locale} view={presence} />
-        {!!profile.skills.length && (
-          <aside className="skills-panel">
-            <h3>
-              <Terminal size={18} /> {t.stack}
-            </h3>
-            <ul className="tags">
-              {profile.skills.map((skill) => (
-                <li key={skill}>{skill}</li>
-              ))}
-            </ul>
-          </aside>
-        )}
+        <section className="skills-panel" aria-labelledby="profile-focus">
+          <h3 id="profile-focus">{t.focusAreas}</h3>
+          <ul className="tags">
+            {profile.focusAreas.map((area) => <li key={area.en}>{area[locale]}</li>)}
+          </ul>
+          <h3>{t.skills}</h3>
+          <ul className="tags">
+            {profile.skills.map((skill) => <li key={skill}>{skill}</li>)}
+          </ul>
+          <h3>{t.tools}</h3>
+          <ul className="tags">
+            {profile.tools.map((tool) => <li key={tool}>{tool}</li>)}
+          </ul>
+        </section>
+        <section className="now-panel goals-panel" aria-labelledby="profile-goals">
+          <h3 id="profile-goals">{t.goals}</h3>
+          <p>{profile.goals[locale]}</p>
+        </section>
       </div>
+      {musicPlayer}
     </section>
   );
 }
@@ -221,57 +199,34 @@ export function Projects({ locale }: SectionProps) {
     >
       <SectionTitle id="projects" number="02" label={t.development} title={t.projects} />
       <div className="project-grid" data-stagger>
-        {projects.map((project) => {
-          const source = safeLink(project.github);
-          const demo = safeLink(project.demo);
-          return (
-            <article className="project-card" key={project.id}>
-              <div className="project-image">
-                <Image
-                  src={project.thumbnail}
-                  alt=""
-                  fill
-                  sizes="(max-width: 680px) 90vw, (max-width: 1450px) 45vw, 600px"
-                />
+        {projects.map((project) => (
+          <article className="project-card" key={project.id}>
+            <div className="project-image">
+              <Image
+                src={project.thumbnail}
+                alt=""
+                fill
+                sizes="(max-width: 680px) 90vw, (max-width: 1450px) 45vw, 600px"
+              />
+            </div>
+            <div className="project-body">
+              <div className="project-meta eyebrow">
+                <span>{project.category[locale]}</span>
+                <ProjectStatus status={project.status} locale={locale} />
               </div>
-              <div className="project-body">
-                <div className="project-meta eyebrow">
-                  <span>{project.category[locale]}</span>
-                  {project.status && (
-                    <span className="project-status">
-                      <span className="signal" /> {t.statuses[project.status]}
-                    </span>
-                  )}
-                </div>
-                <h3>{project.name}</h3>
-                <p>{project.description[locale]}</p>
-                {!!project.stack.length && (
-                  <ul className="tags">
-                    {project.stack.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                )}
-                {(source || demo) && (
-                  <div className="project-links">
-                    {source && (
-                      <a href={source} target="_blank" rel="noopener noreferrer">
-                        {t.code}
-                        <ArrowUpRight size={15} />
-                      </a>
-                    )}
-                    {demo && (
-                      <a href={demo} target="_blank" rel="noopener noreferrer">
-                        {t.demo}
-                        <ArrowUpRight size={15} />
-                      </a>
-                    )}
-                  </div>
-                )}
-              </div>
-            </article>
-          );
-        })}
+              <h3>{project.name}</h3>
+              <p>{project.description[locale]}</p>
+              {!!project.stack.length && (
+                <ul className="tags">
+                  {project.stack.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              )}
+              <ProjectLinks project={project} locale={locale} showDetails />
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );
@@ -301,7 +256,7 @@ export function Contact({ locale, notify }: SectionProps & { notify: (message: s
       {configuredSocials.length ? (
         <ul className="contact-list" data-stagger>
           {configuredSocials.map((entry) => {
-            const label = entry.label ?? entry.platform;
+            const label = entry.label ?? (entry.platform === "Phone" ? t.phone : entry.platform);
             const title = (
               <>
                 <span className="social-icon">
@@ -316,7 +271,7 @@ export function Contact({ locale, notify }: SectionProps & { notify: (message: s
                   {entry.href ? (
                     <a
                       href={entry.href}
-                      target={entry.platform === "Email" ? undefined : "_blank"}
+                      target={entry.href?.startsWith("https:") ? "_blank" : undefined}
                       rel="noopener noreferrer"
                     >
                       {title}

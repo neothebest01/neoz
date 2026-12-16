@@ -3,18 +3,17 @@ const siteName = "neoz.lol";
 export const site = {
   name: siteName,
   title: "NeoZ - Main",
-  description: "Personal website of Neo. Explore my identity, projects, and digital experiences.",
+  description: "Website cá nhân của Neo. Khám phá các dự án và trải nghiệm số mình đang xây dựng.",
   domain: `https://${siteName}`,
   brand: "NeoZ",
+  japaneseBrand: "ネオズ",
+  icon: "/images/logo.png",
   launchYear: 2026,
-  heroStill: "/images/black-hole.svg",
   features: {
-    blackHole: true,
     discordPresence: true,
     musicPlayer: true,
     dynamicIsland: false,
     customCursor: true,
-    particles: true,
     smoothScroll: true,
   },
 } as const;

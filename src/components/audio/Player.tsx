@@ -119,14 +119,15 @@ export default function Player({
     node.muted = readPreference("muted") === "true";
   }, []);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const node = audio.current;
+    return () => {
+      node?.pause();
       const current = graph.current;
       if (current) void current.context.close().catch(() => {});
       graph.current = null;
-    },
-    [],
-  );
+    };
+  }, []);
 
   useEffect(() => {
     onChange({ track, playing });
@@ -177,6 +178,7 @@ export default function Player({
 
   return (
     <aside className="music-player" aria-label={t.music}>
+      <h3><Music2 size={18} aria-hidden="true" /> {t.musicHeading}</h3>
       <audio
         ref={audio}
         src={tracks[0].source}
@@ -250,22 +252,16 @@ export default function Player({
           <span>{timeLabel(duration)}</span>
         </div>
         <div className="track-controls">
-          <button
-            className="icon-button"
-            disabled={tracks.length < 2}
-            aria-label={t.previous}
-            onClick={() => changeTrack(-1)}
-          >
-            <SkipBack size={16} />
-          </button>
-          <button
-            className="icon-button"
-            disabled={tracks.length < 2}
-            aria-label={t.next}
-            onClick={() => changeTrack(1)}
-          >
-            <SkipForward size={16} />
-          </button>
+          {tracks.length > 1 && (
+            <>
+              <button className="icon-button" aria-label={t.previous} onClick={() => changeTrack(-1)}>
+                <SkipBack size={16} />
+              </button>
+              <button className="icon-button" aria-label={t.next} onClick={() => changeTrack(1)}>
+                <SkipForward size={16} />
+              </button>
+            </>
+          )}
           <button
             className="icon-button"
             aria-label={muted ? t.unmute : t.mute}

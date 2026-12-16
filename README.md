@@ -1,6 +1,18 @@
 # neoz.lol — Beyond the Void
 
-Neo’s bilingual personal portfolio and Discord bio. The site runs on Next.js App Router with TypeScript, Tailwind CSS, and a Three.js black hole scene. It fits on Vercel Hobby for personal use and requires no database.
+Neo’s bilingual personal portfolio and Discord bio. The site runs on Next.js App Router with TypeScript, Tailwind CSS, and a Three.js technology network. It fits on Vercel Hobby for personal use and requires no database.
+
+## Tech stack
+
+| Area | Libraries, tools, and services |
+| --- | --- |
+| App | Next.js App Router and React (including React DOM) render the portfolio. Node.js 26 and npm run the development and build scripts. TypeScript checks the app and its configuration. |
+| Styling and fonts | Tailwind CSS and its PostCSS plugin handle styling. Fontsource bundles JetBrains Mono and Noto Sans JP locally. |
+| Graphics and motion | Three.js and React Three Fiber render the interactive technology network. GSAP with ScrollTrigger animates section reveals, and Lenis handles smooth section navigation. |
+| Icons and audio | Lucide React supplies interface icons, and Simple Icons supplies brand icons. The browser's Web Audio API drives the music visualizer. |
+| Presence | Lanyard connects the site to Discord and exposes Spotify listening activity when Discord makes it available. |
+| Checks and artwork | ESLint with Next.js rules checks the source. Playwright runs browser tests on Chromium, Firefox, and WebKit. The included Sharp command regenerates the social preview. |
+| Deployment | Vercel hosts the site and can build branch previews from GitHub. |
 
 ## Run locally
 
@@ -27,16 +39,16 @@ Playwright starts the production build on port 3123. The optional integration su
 
 | File | What to edit |
 | --- | --- |
-| `src/config/site.ts` | Canonical domain, metadata, hero artwork and feature flags |
-| `src/config/profile.ts` | Name, official logo and avatar, bio, username, interests and technology stack |
-| `src/config/socials.ts` | Social URLs and Discord or email handles. For Email use a `mailto:` URL and set the address in `handle` for the Copy button. |
-| `src/config/projects.ts` | Project cards, categories, images, stack, statuses and real URLs |
+| `src/config/site.ts` | Canonical domain, metadata, branding and feature flags |
+| `src/config/profile.ts` | Name, official logo and avatar, bio, focus areas, skills, tools, and personal goals |
+| `src/config/socials.ts` | Social URLs, email address, and phone number |
+| `src/config/projects.ts` | Project images, status, detail pages, technology stack, GitHub and demo links |
 | `src/config/music.ts` | Authorized tracks and artwork |
 | `src/config/copy.ts` | English and Vietnamese interface copy |
 
-Put replacement logo and avatar files under `public/`, and update their paths in profile config. The bundled logo reads ネオズ. The bundled avatar and project graphics are placeholders. Copy and use social links with HTTPS. Email also accepts `mailto:`. Keep personal details and links blank until you want to publish them.
+Put replacement logo and avatar files under `public/`, and update their paths in profile config. The bundled logo reads ネオズ. The tab icon and About avatar both come from `public/images/logo.png`. Copy and use social links with HTTPS. Email uses `mailto:`, and phone links use `tel:`. Keep personal details and links blank until you want to publish them.
 
-Place tracks you have permission to use in `public/audio/` and set each source to `/audio/<filename>`. Local sources support the Web Audio visualizer. Keep the track list empty to hide the player. Playback begins with a user action. The Dynamic Island is disabled by default.
+Place tracks you have permission to use in `public/audio/` and set each source to `/audio/<filename>`. Local sources support the Web Audio visualizer. The player appears at the end of About. Keep the track list empty to hide it. Playback begins with a user action. The Dynamic Island is disabled by default.
 
 ## Discord presence
 
@@ -61,10 +73,6 @@ For a later production launch, add `neoz.lol` in Vercel’s domain settings, app
 
 ## Artwork
 
-The interactive black hole is drawn in GLSL in `src/shaders/black-hole.ts`. Its rings, disk, stars, and particles are computed from screen coordinates. The static fallback is drawn in `public/images/black-hole.svg` and also provides the artwork for the social preview.
+Three.js renders the Radiant Core with a geodesic shell, shader-driven crystal and particles, and a soft bloom pass. It responds to hover, drag, touch, and a pulse triggered by clicking the center or activating it with the keyboard. A static illustration appears when WebGL or motion is disabled.
 
-Regenerate the WebP social preview after updating the fallback SVG.
-
-```sh
-node -e "require('sharp')('public/images/black-hole.svg').resize(1200,630).webp({quality:88}).toFile('public/images/social.webp')"
-```
+The project thumbnail and social preview are screenshots of the homepage. Update `public/images/neoz-ticker-preview.webp` and the 1200 × 630 `public/images/social.webp` when changing the hero artwork.

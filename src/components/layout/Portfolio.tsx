@@ -3,13 +3,13 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type Lenis from "lenis";
-import { copy, sections, type Locale, type Section } from "@/config/copy";
+import { copy, defaultLocale, sectionHref, sections, type Locale, type Section } from "@/config/copy";
 import { site } from "@/config/site";
 import { profile } from "@/config/profile";
 import { tracks } from "@/config/music";
 import { useMedia } from "@/hooks/useMedia";
 import { usePresence } from "@/hooks/usePresence";
-import { readPreference, writePreference } from "@/lib/preferences";
+import { readLocalePreference, readPreference, writePreference } from "@/lib/preferences";
 import { About, Contact, Hero, Projects, type Navigate } from "@/components/sections/Sections";
 import { NavigationMenu } from "./NavigationMenu";
 import { Footer } from "./Footer";
@@ -26,7 +26,7 @@ const Island = dynamic(() => import("./DynamicIsland").then((module) => module.D
 });
 
 export function Portfolio({ year }: { year: number }) {
-  const [locale, setLocale] = useState<Locale>("en");
+  const [locale, setLocale] = useState<Locale>(defaultLocale);
   const [performance, setPerformance] = useState(false);
   const [active, setActive] = useState<Section>("home");
   const [raised, setRaised] = useState(false);
@@ -34,7 +34,6 @@ export function Portfolio({ year }: { year: number }) {
   const [toast, setToast] = useState<{ text: string }>();
   const reducedMotion = useMedia("(prefers-reduced-motion: reduce)", true);
   const finePointer = useMedia("(any-hover: hover) and (any-pointer: fine)");
-  const compact = useMedia("(max-width: 800px), (pointer: coarse)");
   const still = reducedMotion || performance;
   const presence = usePresence(site.features.discordPresence ? profile.discordId : undefined);
   const lenis = useRef<Lenis | null>(null);
@@ -46,7 +45,7 @@ export function Portfolio({ year }: { year: number }) {
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      setLocale(readPreference("locale") === "vi" ? "vi" : "en");
+      setLocale(readLocalePreference());
       setPerformance(readPreference("performance") === "true");
       // A reload while the menu locks scrolling can restore scrollY to zero.
       const section = sections.find((entry) => window.location.hash === `#${entry}`);
@@ -134,15 +133,18 @@ export function Portfolio({ year }: { year: number }) {
     (section: Section) => {
       const node = document.getElementById(section);
       if (!node) return;
-      if (location.hash !== `#${section}`) history.pushState(null, "", `#${section}`);
+      const href = sectionHref(section);
+      if (new URL(href, location.href).href !== location.href) history.pushState(null, "", href);
       document.getElementById(`${section}-heading`)?.focus({ preventScroll: true });
       if (lenis.current) {
-        lenis.current.scrollTo(node, { offset: -79, duration: 0.75 });
-      } else {
-        node.scrollIntoView({
-          behavior: still || !site.features.smoothScroll ? "instant" : "smooth",
-        });
+        // The mobile menu's fixed body can leave Lenis with stale scroll bounds.
+        lenis.current.resize();
+        lenis.current.scrollTo(section === "home" ? "top" : node, { duration: 0.75 });
+        return;
       }
+      const behavior = still || !site.features.smoothScroll ? "instant" : "smooth";
+      if (section === "home") window.scrollTo({ top: 0, behavior });
+      else node.scrollIntoView({ behavior });
     },
     [still],
   );
@@ -190,7 +192,7 @@ export function Portfolio({ year }: { year: number }) {
   );
 
   return (
-    <div className="portfolio" data-still={still} data-music={music}>
+    <div className="portfolio" data-still={still}>
       <a className="skip-link" href="#main-content">
         {copy[locale].skip}
       </a>
@@ -208,10 +210,21 @@ export function Portfolio({ year }: { year: number }) {
           locale={locale}
           navigate={navigate}
           still={still}
-          appearance={compact ? "light" : "full"}
           bass={bass}
         />
-        <About locale={locale} presence={presence} />
+        <About
+          locale={locale}
+          presence={presence}
+          musicPlayer={music && (
+            <Player
+              locale={locale}
+              tracks={tracks}
+              motion={!still}
+              onBass={updateBass}
+              onChange={setNowPlaying}
+            />
+          )}
+        />
         <Projects locale={locale} />
         <Contact locale={locale} notify={(text) => setToast({ text })} />
       </main>
@@ -224,15 +237,6 @@ export function Portfolio({ year }: { year: number }) {
       />
       <ScrollReveal enabled={!still} />
       {site.features.customCursor && !still && finePointer && <Cursor />}
-      {music && (
-        <Player
-          locale={locale}
-          tracks={tracks}
-          motion={!still}
-          onBass={updateBass}
-          onChange={setNowPlaying}
-        />
-      )}
       {site.features.dynamicIsland && (
         <Island locale={locale} presence={presence} audio={nowPlaying} />
       )}

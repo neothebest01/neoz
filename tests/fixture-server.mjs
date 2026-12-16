@@ -20,13 +20,15 @@ export const tracks: Track[] = [
   { title: "Fixture two", artist: "Test tone", source: "/tone.wav" },
 ];
 `);
-writeFileSync(resolve(cwd, "src/config/socials.ts"), `
-export type Platform = "Discord" | "Facebook" | "GitHub" | "Spotify" | "Email" | "TikTok" | "Other";
-export const configuredSocials = [
-  { platform: "Email" as const, label: "Email", url: "mailto:neo@example.test", href: "mailto:neo@example.test", handle: "neo@example.test", copy: "neo@example.test" },
-];
-export function safeLink(value?: string) { return value; }
-`);
+const socialConfig = resolve(cwd, "src/config/socials.ts");
+const originalSocialConfig = readFileSync(socialConfig, "utf8");
+const fixtureSocialConfig = originalSocialConfig.replace(
+  /^export const socials: Social\[\] = \[[\s\S]*?^\];/m,
+  'export const socials: Social[] = [{ platform: "Email", url: "mailto:neo@example.test", handle: "neo@example.test" }];',
+);
+if (fixtureSocialConfig === originalSocialConfig) throw new Error("Could not configure fixture contacts");
+writeFileSync(socialConfig, fixtureSocialConfig);
+
 
 const sampleRate = 16_000;
 const samples = sampleRate * 10;

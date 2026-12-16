@@ -1,5 +1,5 @@
 import { ArrowUp } from "lucide-react";
-import { copy, type Locale } from "@/config/copy";
+import { copy, sectionHref, type Locale } from "@/config/copy";
 import { site } from "@/config/site";
 import type { Navigate } from "@/components/sections/Sections";
 
@@ -28,7 +28,7 @@ export function Footer({
       </div>
       <a
         className="back-to-top"
-        href="#home"
+        href={sectionHref("home")}
         aria-label={t.top}
         title={t.top}
         hidden={!showBackToTop}
