@@ -8,7 +8,12 @@ import { fragmentShader, vertexShader } from "@/shaders/black-hole";
 
 type Props = { appearance: "full" | "light"; root: RefObject<HTMLDivElement | null> };
 
-function Scene({ appearance, root, onFrame, onLost }: Props & { onFrame: () => void; onLost: () => void }) {
+function Scene({
+  appearance,
+  root,
+  onFrame,
+  onLost,
+}: Props & { onFrame: () => void; onLost: () => void }) {
   const { gl, size, setDpr } = useThree();
   const material = useRef<ShaderMaterial>(null);
   const pointer = useRef(new Vector2());
@@ -16,10 +21,17 @@ function Scene({ appearance, root, onFrame, onLost }: Props & { onFrame: () => v
   const samples = useRef({ elapsed: 0, frames: 0, low: false });
   const drewFrame = useRef(false);
   const low = appearance === "light";
-  const uniforms = useMemo(() => ({
-    uPointer: { value: new Vector2() }, uTime: { value: 0 }, uAspect: { value: 1.5 },
-    uScroll: { value: 0 }, uQuality: { value: 1 }, uParticles: { value: site.features.particles ? 1 : 0 },
-  }), []);
+  const uniforms = useMemo(
+    () => ({
+      uPointer: { value: new Vector2() },
+      uTime: { value: 0 },
+      uAspect: { value: 1.5 },
+      uScroll: { value: 0 },
+      uQuality: { value: 1 },
+      uParticles: { value: site.features.particles ? 1 : 0 },
+    }),
+    [],
+  );
 
   useEffect(() => {
     const canvas = gl.domElement;
@@ -75,10 +87,19 @@ function Scene({ appearance, root, onFrame, onLost }: Props & { onFrame: () => v
     sample.frames = 0;
   });
 
-  return <mesh frustumCulled={false}>
-    <planeGeometry args={[2, 2]} />
-    <shaderMaterial ref={material} uniforms={uniforms} vertexShader={vertexShader} fragmentShader={fragmentShader} depthTest={false} depthWrite={false} />
-  </mesh>;
+  return (
+    <mesh frustumCulled={false}>
+      <planeGeometry args={[2, 2]} />
+      <shaderMaterial
+        ref={material}
+        uniforms={uniforms}
+        vertexShader={vertexShader}
+        fragmentShader={fragmentShader}
+        depthTest={false}
+        depthWrite={false}
+      />
+    </mesh>
+  );
 }
 
 export default function BlackHoleCanvas({ active, appearance, root }: Props & { active: boolean }) {
@@ -88,9 +109,19 @@ export default function BlackHoleCanvas({ active, appearance, root }: Props & { 
   const hide = useCallback(() => setLost(true), []);
   if (lost) return null;
 
-  return <div className={`black-hole-canvas${ready ? " is-ready" : ""}`} data-graphics={ready ? "active" : "loading"} aria-hidden="true">
-    <Canvas frameloop={active ? "always" : "never"} dpr={[1, appearance === "light" ? 1.25 : 1.65]} gl={{ alpha: false, antialias: false, powerPreference: "low-power" }}>
-      <Scene appearance={appearance} root={root} onFrame={show} onLost={hide} />
-    </Canvas>
-  </div>;
+  return (
+    <div
+      className={`black-hole-canvas${ready ? " is-ready" : ""}`}
+      data-graphics={ready ? "active" : "loading"}
+      aria-hidden="true"
+    >
+      <Canvas
+        frameloop={active ? "always" : "never"}
+        dpr={[1, appearance === "light" ? 1.25 : 1.65]}
+        gl={{ alpha: false, antialias: false, powerPreference: "low-power" }}
+      >
+        <Scene appearance={appearance} root={root} onFrame={show} onLost={hide} />
+      </Canvas>
+    </div>
+  );
 }

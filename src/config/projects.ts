@@ -1,4 +1,5 @@
 import type { Localized } from "./copy";
+import { site } from "./site";
 
 export type Project = {
   id: string;
@@ -23,7 +24,7 @@ export const projects: Project[] = [
   },
   {
     id: "neoz",
-    name: "NEOZ.LOL",
+    name: site.name,
     thumbnail: "/images/neoz.svg",
     description: {
       en: "A personal website combining a portfolio, Discord identity, and a cinematic black hole.",

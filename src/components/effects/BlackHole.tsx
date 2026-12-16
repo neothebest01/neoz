@@ -19,7 +19,15 @@ class GraphicsBoundary extends Component<{ children: ReactNode }, { failed: bool
   }
 }
 
-export function BlackHole({ still, appearance, label }: { still: boolean; appearance: "full" | "light"; label: string }) {
+export function BlackHole({
+  still,
+  appearance,
+  label,
+}: {
+  still: boolean;
+  appearance: "full" | "light";
+  label: string;
+}) {
   const root = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
   const [supported, setSupported] = useState(false);
@@ -49,8 +57,21 @@ export function BlackHole({ still, appearance, label }: { still: boolean; appear
     };
   }, [still]);
 
-  return <div className="black-hole" ref={root} role="img" aria-label={label}>
-    <Image className="black-hole-still" src={site.heroStill} alt="" fill preload sizes="(max-width: 800px) 100vw, 65vw" />
-    {!still && supported && site.features.blackHole && <GraphicsBoundary><BlackHoleCanvas active={active} appearance={appearance} root={root} /></GraphicsBoundary>}
-  </div>;
+  return (
+    <div className="black-hole" ref={root} role="img" aria-label={label}>
+      <Image
+        className="black-hole-still"
+        src={site.heroStill}
+        alt=""
+        fill
+        preload
+        sizes="(max-width: 800px) 100vw, 65vw"
+      />
+      {!still && supported && site.features.blackHole && (
+        <GraphicsBoundary>
+          <BlackHoleCanvas active={active} appearance={appearance} root={root} />
+        </GraphicsBoundary>
+      )}
+    </div>
+  );
 }

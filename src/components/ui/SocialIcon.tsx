@@ -7,5 +7,9 @@ const brands = { Discord: siDiscord, GitHub: siGithub, Spotify: siSpotify, TikTo
 export function SocialIcon({ platform, size = 18 }: { platform: Platform; size?: number }) {
   if (platform === "Email") return <Mail size={size} aria-hidden="true" />;
   if (platform === "Other") return <Link2 size={size} aria-hidden="true" />;
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={brands[platform].path} /></svg>;
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d={brands[platform].path} />
+    </svg>
+  );
 }

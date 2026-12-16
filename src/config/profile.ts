@@ -17,7 +17,7 @@ type Profile = {
 
 export const profile: Profile = {
   name: "Neo",
-  japaneseName: "ﾈｵ",
+  japaneseName: "ネオ",
   logo: "/logo.svg",
   avatar: "/images/avatar.svg",
   location: { en: "Vietnam", vi: "Việt Nam" },

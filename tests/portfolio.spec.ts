@@ -29,6 +29,7 @@ test("locks the menu, restores focus, jumps to sections and persists preferences
   const open = page.getByRole("button", { name: "Open menu" });
   const close = page.getByRole("button", { name: "Close menu" });
   const dialog = page.getByRole("dialog");
+  await expect(page.getByRole("link", { name: "Back to top" })).toBeHidden();
   await open.focus();
   await page.keyboard.press("Enter");
   await expect(close).toBeFocused();
@@ -54,8 +55,14 @@ test("locks the menu, restores focus, jumps to sections and persists preferences
   await page.getByRole("button", { name: "Mở menu" }).click();
   await expect(page.getByRole("checkbox", { name: "Chế độ hiệu năng" })).toBeChecked();
   await page.keyboard.press("Escape");
-  await page.getByRole("link", { name: "Về đầu trang" }).click();
+  const backToTop = page.getByRole("link", { name: "Về đầu trang" });
+  await expect(backToTop).toHaveCSS("position", "fixed");
+  await expect(backToTop).toHaveCSS("border-radius", "50%");
+  await backToTop.click();
   await expect(page).toHaveURL(/#home$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(backToTop).toBeHidden();
 });
 
 test("shows four header links on desktop and tablet, and a hamburger on mobile", async ({ page }) => {

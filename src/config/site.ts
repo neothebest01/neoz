@@ -1,7 +1,10 @@
+const siteName = "neoz.lol";
+
 export const site = {
+  name: siteName,
   title: "NeoZ — Beyond the Void",
   description: "Personal website of Neo. Explore my identity, projects, and digital experiences.",
-  domain: "https://neoz.lol",
+  domain: `https://${siteName}`,
   brand: "NeoZ",
   launchYear: 2026,
   heroStill: "/images/black-hole.svg",

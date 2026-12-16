@@ -35,12 +35,21 @@ export function CustomCursor() {
       if (event.pointerType !== "mouse" || !element) return;
       const target = event.target;
       const interactive = target instanceof Element && target.closest("a, button");
-      const native = target instanceof Element && target.closest("input, textarea, select, dialog, [data-native-cursor]");
-      if (native) { hide(); return; }
+      const native =
+        target instanceof Element &&
+        target.closest("input, textarea, select, dialog, [data-native-cursor]");
+      if (native) {
+        hide();
+        return;
+      }
       const rect = interactive ? interactive.getBoundingClientRect() : null;
-      targetX = event.clientX + (rect ? (rect.left + rect.width / 2 - event.clientX) * 0.10 : 0);
-      targetY = event.clientY + (rect ? (rect.top + rect.height / 2 - event.clientY) * 0.10 : 0);
-      if (!visible) { x = targetX; y = targetY; visible = true; }
+      targetX = event.clientX + (rect ? (rect.left + rect.width / 2 - event.clientX) * 0.1 : 0);
+      targetY = event.clientY + (rect ? (rect.top + rect.height / 2 - event.clientY) * 0.1 : 0);
+      if (!visible) {
+        x = targetX;
+        y = targetY;
+        visible = true;
+      }
       document.documentElement.classList.add("cursor-active");
       element.classList.toggle("over-control", Boolean(interactive));
       if (!frame) frame = requestAnimationFrame(draw);
@@ -57,5 +66,12 @@ export function CustomCursor() {
     };
   }, []);
 
-  return <div className="custom-cursor" ref={cursor} aria-hidden="true"><i /><i /><i /><i /></div>;
+  return (
+    <div className="custom-cursor" ref={cursor} aria-hidden="true">
+      <i />
+      <i />
+      <i />
+      <i />
+    </div>
+  );
 }

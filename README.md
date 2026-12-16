@@ -1,4 +1,4 @@
-# NEOZ.LOL — Beyond the Void
+# neoz.lol — Beyond the Void
 
 Neo’s bilingual personal portfolio and Discord bio. The site runs on Next.js App Router with TypeScript, Tailwind CSS, and a Three.js black hole scene. It fits on Vercel Hobby for personal use and requires no database.
 
