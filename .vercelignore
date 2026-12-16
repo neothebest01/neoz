@@ -1,0 +1,10 @@
+.npm-cache/
+.playwright/
+test-results/
+playwright-report/
+tests/
+.env*
+*.tsbuildinfo
+next-env.d.ts
+playwright.config.ts
+

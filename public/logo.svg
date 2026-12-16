@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 42" fill="none">
+  <title>ネオズ</title>
+  <g stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m12 5 9 3M5 13h23c-5 7-13 13-24 17m14-8v15m4-13 9 6"/>
+    <path d="M41 14h29M60 6v27c0 3-2 4-7 3m6-20c-4 7-10 12-18 16"/>
+    <path d="M79 13h20c-3 10-10 18-22 23m16-12 12 11m-6-29 3 4m2-6 3 4"/>
+  </g>
+</svg>
