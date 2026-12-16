@@ -215,6 +215,19 @@ button:disabled { cursor: default; opacity: .42; }
 
 .custom-cursor { position: fixed; inset: 0 auto auto 0; z-index: 70; width: 1px; height: 1px; color: white; pointer-events: none; opacity: 0; }
 .custom-cursor.is-visible { opacity: 1; }
+.portfolio:has(.custom-cursor.is-visible),
+.portfolio:has(.custom-cursor.is-visible) :where(a, button, label) { cursor: none; }
+.portfolio:has(.custom-cursor.is-visible) .custom-cursor::before {
+  content: "";
+  position: absolute;
+  left: var(--pointer-x);
+  top: var(--pointer-y);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
 .custom-cursor i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: currentColor; transform: translate(-50%, -50%); }
 .custom-cursor i:first-child { width: 24px; height: 24px; background: transparent; border: 1px solid #fffd; transition: width .25s, height .25s; }
 .custom-cursor.over-control i:first-child { width: 34px; height: 34px; }

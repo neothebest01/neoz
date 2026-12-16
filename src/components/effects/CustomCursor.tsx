@@ -10,6 +10,8 @@ export function CustomCursor() {
     if (!element) return;
     let x = 0;
     let y = 0;
+    let pointerX = 0;
+    let pointerY = 0;
     let targetX = 0;
     let targetY = 0;
     let frame = 0;
@@ -21,6 +23,8 @@ export function CustomCursor() {
       y += (targetY - y) * 0.29;
       if (!element) return;
       element.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      element.style.setProperty("--pointer-x", `${pointerX - x}px`);
+      element.style.setProperty("--pointer-y", `${pointerY - y}px`);
       element.classList.add("is-visible");
       if (Math.abs(targetX - x) + Math.abs(targetY - y) > 0.15) frame = requestAnimationFrame(draw);
     }
@@ -48,8 +52,10 @@ export function CustomCursor() {
         return;
       }
       const rect = interactive ? interactive.getBoundingClientRect() : null;
-      targetX = event.clientX + (rect ? (rect.left + rect.width / 2 - event.clientX) * 0.1 : 0);
-      targetY = event.clientY + (rect ? (rect.top + rect.height / 2 - event.clientY) * 0.1 : 0);
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      targetX = pointerX + (rect ? (rect.left + rect.width / 2 - pointerX) * 0.1 : 0);
+      targetY = pointerY + (rect ? (rect.top + rect.height / 2 - pointerY) * 0.1 : 0);
       if (!visible) {
         x = targetX;
         y = targetY;
