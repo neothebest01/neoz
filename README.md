@@ -53,7 +53,7 @@ Place tracks you have permission to use in `public/audio/` and set each source t
 ## Discord presence
 
 1. Join the [Lanyard Discord server](https://discord.gg/lanyard) with the account you want to show.
-2. Enable Developer Mode in Discord and copy your user ID. Set it as `NEXT_PUBLIC_DISCORD_USER_ID` in `.env.local` and in the Vercel Preview environment.
+2. The site defaults to Neo’s public Discord ID. To show a different account, enable Discord Developer Mode, copy the user ID, and set `NEXT_PUBLIC_DISCORD_USER_ID` in `.env.local` or the Vercel environment. Set it to an empty value to hide the card.
 3. Restart local development or redeploy. Check `https://api.lanyard.rest/v1/users/<your-id>` for a successful response before verifying WebSocket activity in the site.
 
 The ID is public and required only for Discord presence. The site uses the public Lanyard REST and WebSocket endpoints and requires no token. Discord activity and Spotify listening appear when Discord makes them available. [Lanyard API documentation](https://github.com/Phineas/lanyard#api-docs)

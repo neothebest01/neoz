@@ -35,7 +35,7 @@ test("renders Vietnamese by default, with metadata and a working motion-safe fal
   await expect(contacts.getByRole("link", { name: "Discord" })).toHaveAttribute(
     "href", "https://discord.gg/cMCF2aNj",
   );
-  await expect(page.getByRole("heading", { name: "Trạng thái Discord" })).toHaveCount(0);
+  await expect(page.locator("#about").getByRole("heading", { name: "Trạng thái Discord" })).toBeVisible();
   const player = page.getByRole("complementary", { name: "Trình phát nhạc" });
   await expect(player.getByRole("button", { name: "Phát", exact: true })).toBeVisible();
   expect((await page.request.get("/robots.txt")).ok()).toBeTruthy();

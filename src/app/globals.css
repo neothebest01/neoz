@@ -167,7 +167,7 @@ body:has(:focus-visible) > .site-loader { display: none; }
 .section-title { margin-bottom: 35px; }
 .section-title .eyebrow { margin-bottom: 12px; }
 .section-title .eyebrow span { color: #e5e5e5; }
-.section-title h2 { font: 700 clamp(2.6rem, 6vw, 5.4rem)/1.08 var(--mono); letter-spacing: -.065em; }
+.section-title h2 { font: 700 clamp(1.9rem, 4.3vw, 3.75rem)/1.12 var(--mono); letter-spacing: -.055em; }
 .about-grid, .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
 .profile-panel, .presence-panel, .skills-panel, .now-panel, .project-card { border: 1px solid var(--line); background: var(--raised); min-width: 0; }
 .profile-panel, .presence-panel, .skills-panel, .now-panel { padding: clamp(18px, 4vw, 35px); overflow-wrap: anywhere; }
