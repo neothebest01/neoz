@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import {
   ArrowDownRight,
   ArrowRight,
@@ -25,6 +26,49 @@ type HeroProps = SectionProps & {
   bass: React.RefObject<number>;
 };
 
+const roleTypingStep = 56;
+const roleHoldTime = 4000;
+
+function HeroRole({ text, still }: { text: string; still: boolean }) {
+  const [cycle, setCycle] = useState(0);
+  const normalized = text.normalize("NFC");
+
+  useEffect(() => {
+    if (still) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setCycle((previous) => previous + 1);
+    }, normalized.length * roleTypingStep + roleHoldTime);
+    return () => window.clearInterval(timer);
+  }, [normalized, still]);
+
+  return (
+    <p className="hero-role">
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true" key={cycle}>
+        {Array.from(normalized.matchAll(/\S+|\s+/g), (match) => {
+          const [word] = match;
+          const offset = match.index ?? 0;
+          if (/^\s+$/.test(word)) return word;
+
+          return (
+            <span className="hero-role-word" key={offset}>
+              {Array.from(word, (letter, index) => (
+                <span
+                  className="hero-role-letter"
+                  key={index}
+                  style={{ animationDelay: `${(offset + index) * roleTypingStep}ms` }}
+                >
+                  {letter}
+                </span>
+              ))}
+            </span>
+          );
+        })}
+      </span>
+    </p>
+  );
+}
+
 export function Hero({ locale, navigate, still, bass }: HeroProps) {
   const t = copy[locale];
   return (
@@ -39,7 +83,7 @@ export function Hero({ locale, navigate, still, bass }: HeroProps) {
             <br />
             <span>{profile.name}.</span>
           </h1>
-          <p className="hero-role">{t.role}</p>
+          <HeroRole key={locale} text={t.role} still={still} />
           <p className="hero-description">{t.description}</p>
           <div className="hero-actions">
             <a

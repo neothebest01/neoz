@@ -45,6 +45,24 @@ test("renders Vietnamese by default, with metadata and a working motion-safe fal
   expect(errors).toEqual([]);
 });
 
+test("repeats hero role typing after showing the complete line", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.locator(".portfolio")).toHaveAttribute("data-still", "false");
+
+  const letters = page.locator(".hero-role-letter");
+  const firstLetter = await letters.first().elementHandle();
+  const allVisible = () => letters.evaluateAll((nodes) => nodes.length > 0 && nodes.every((node) => {
+    const style = getComputedStyle(node);
+    return style.visibility === "visible" && style.opacity === "1";
+  }));
+
+  await expect.poll(allVisible, { timeout: 10_000 }).toBe(true);
+  await expect.poll(() => firstLetter.evaluate((node) => node.isConnected), { timeout: 10_000 }).toBe(false);
+  await expect.poll(allVisible, { timeout: 10_000 }).toBe(true);
+  await firstLetter.dispose();
+});
+
 test("keeps the About player inline and stops playing when leaving the homepage", async ({ page }) => {
   await preferEnglish(page);
   await page.setViewportSize({ width: 320, height: 760 });
