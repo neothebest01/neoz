@@ -1,0 +1,35 @@
+@media (min-width: 1600px) {
+  .project-grid:has(> :nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+  :root { --header: 71px; }
+  .hero-grid { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: start; }
+  .hero-copy { padding: 48px 0 0; }
+  .hero h1 { font-size: clamp(3.95rem, 13.4vw, 6.5rem); }
+  .hero h1:lang(vi) { font-size: clamp(2.35rem, 10.4vw, 4.8rem); }
+  .hero-role { margin-top: 21px; }
+  .hero-description { margin-top: 9px; }
+  .hero-actions { margin-top: 21px; }
+  .hero-figure { grid-column: 1; }
+}
+@media (max-width: 680px) {
+  .header-nav, .footer-preferences { display: none; }
+  .mobile-menu-button { display: grid; border: 1px solid #ffffff24; border-radius: 50%; background: #ffffff0a; }
+  .menu-button { width: 44px; height: 44px; }
+  .project-grid, .about-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 365px) {
+  :root { --gutter: 18px; }
+  .hero-actions { gap: 8px; }
+  .hero-actions .button { padding: 0 8px; gap: 6px; font-size: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-loader { display: none; }
+  .hero-role-letter, .hero-role-letter::after { animation: none; }
+  .hero-ticker-track { animation: none; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+.portfolio[data-still="true"] *, .portfolio[data-still="true"] *::before, .portfolio[data-still="true"] *::after {
+  animation-duration: .01ms !important;
+  transition-duration: .01ms !important;
+}

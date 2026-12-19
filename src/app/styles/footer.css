@@ -1,0 +1,22 @@
+.site-footer { border-top: 1px solid var(--line); }
+.footer-inner { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 12px; padding-inline-end: calc(var(--back-to-top-size) + 12px); color: var(--secondary); font: .71rem/1.5 var(--mono); }
+.footer-inner small { font: inherit; }
+.back-to-top {
+  position: fixed;
+  right: var(--gutter);
+  bottom: var(--floating-bottom);
+  z-index: 41;
+  display: grid;
+  place-items: center;
+  width: var(--back-to-top-size);
+  height: var(--back-to-top-size);
+  border: 1px solid #494949;
+  border-radius: 50%;
+  color: white;
+  background: radial-gradient(circle at 30% 18%, #373737, #101010 73%);
+  box-shadow: 0 6px 20px rgb(0 0 0 / .55);
+  transition: border-color .2s, transform .25s var(--ease);
+}
+.portfolio[data-still="false"] .back-to-top:not([hidden]) { animation: bubble-in .28s var(--ease) both; }
+.back-to-top:is(:hover, :focus-visible) { border-color: #aaa; transform: translateY(-3px); }
+@keyframes bubble-in { from { opacity: 0; scale: .86; } }

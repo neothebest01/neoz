@@ -5,12 +5,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type Lenis from "lenis";
 import { copy, defaultLocale, sectionHref, sections, type Locale, type Section } from "@/config/copy";
 import { site } from "@/config/site";
-import { profile } from "@/config/profile";
 import { tracks } from "@/config/music";
 import { useMedia } from "@/hooks/useMedia";
-import { usePresence } from "@/hooks/usePresence";
 import { readLocalePreference, readPreference, writePreference } from "@/lib/preferences";
-import { About, Contact, Hero, Projects, type Navigate } from "@/components/sections/Sections";
+import type { Navigate } from "@/lib/navigation";
+import { About } from "@/components/sections/About";
+import { Contact } from "@/components/sections/Contact";
+import { Hero } from "@/components/sections/Hero";
+import { Projects } from "@/components/sections/Projects";
 import { NavigationMenu } from "./NavigationMenu";
 import { Footer } from "./Footer";
 import { ScrollReveal } from "@/components/effects/ScrollReveal";
@@ -35,7 +37,6 @@ export function Portfolio({ year }: { year: number }) {
   const reducedMotion = useMedia("(prefers-reduced-motion: reduce)", true);
   const finePointer = useMedia("(any-hover: hover) and (any-pointer: fine)");
   const still = reducedMotion || performance;
-  const presence = usePresence(site.features.discordPresence ? profile.discordId : undefined);
   const lenis = useRef<Lenis | null>(null);
   const progress = useRef<HTMLDivElement>(null);
   const bass = useRef(0);
@@ -214,7 +215,6 @@ export function Portfolio({ year }: { year: number }) {
         />
         <About
           locale={locale}
-          presence={presence}
           musicPlayer={music && (
             <Player
               locale={locale}
@@ -238,7 +238,7 @@ export function Portfolio({ year }: { year: number }) {
       <ScrollReveal enabled={!still} />
       {site.features.customCursor && !still && finePointer && <Cursor />}
       {site.features.dynamicIsland && (
-        <Island locale={locale} presence={presence} audio={nowPlaying} />
+        <Island locale={locale} audio={nowPlaying} />
       )}
       <div className={toast ? "toast is-visible" : "toast"} role="status">
         {toast?.text}

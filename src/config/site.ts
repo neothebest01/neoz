@@ -10,7 +10,6 @@ export const site = {
   icon: "/images/logo.png",
   launchYear: 2026,
   features: {
-    discordPresence: true,
     musicPlayer: true,
     dynamicIsland: false,
     customCursor: true,

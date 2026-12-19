@@ -1,7 +1,7 @@
 import { ArrowUp } from "lucide-react";
 import { copy, sectionHref, type Locale } from "@/config/copy";
 import { site } from "@/config/site";
-import type { Navigate } from "@/components/sections/Sections";
+import type { Navigate } from "@/lib/navigation";
 
 export function Footer({
   locale,

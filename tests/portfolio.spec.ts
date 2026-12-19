@@ -35,7 +35,7 @@ test("renders Vietnamese by default, with metadata and a working motion-safe fal
   await expect(contacts.getByRole("link", { name: "Discord" })).toHaveAttribute(
     "href", "https://discord.gg/cMCF2aNj",
   );
-  await expect(page.locator("#about").getByRole("heading", { name: "Trạng thái Discord" })).toBeVisible();
+  await expect(page.locator("#about").getByRole("heading", { name: "Trạng thái Discord" })).toHaveCount(0);
   const player = page.getByRole("complementary", { name: "Trình phát nhạc" });
   await expect(player.getByRole("button", { name: "Phát", exact: true })).toBeVisible();
   expect((await page.request.get("/robots.txt")).ok()).toBeTruthy();
@@ -43,6 +43,29 @@ test("renders Vietnamese by default, with metadata and a working motion-safe fal
   expect((await page.request.get("/images/social.webp")).ok()).toBeTruthy();
   expect(await (await page.request.get("/logo.svg")).text()).toContain("<title>ネオズ</title>");
   expect(errors).toEqual([]);
+});
+
+test("keeps the loader visible until the initial page assets settle", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  let releaseLogo!: () => void;
+  const pendingLogo = new Promise<void>((resolve) => { releaseLogo = resolve; });
+  await page.route("**/logo.svg", async (route) => {
+    await pendingLogo;
+    await route.abort();
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const loader = page.locator(".site-loader");
+  try {
+    await expect(loader).toHaveAttribute("data-ready", "false");
+    await expect(loader).toBeVisible();
+    // The old fixed-duration animation had already disappeared at this point.
+    await page.waitForTimeout(1200);
+    await expect(loader).toBeVisible();
+  } finally {
+    releaseLogo();
+  }
+  await expect(loader).toHaveAttribute("data-ready", "true");
+  await expect(loader).toBeHidden();
 });
 
 test("repeats hero role typing after showing the complete line", async ({ page }) => {

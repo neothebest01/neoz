@@ -51,7 +51,6 @@ writeFileSync(resolve(cwd, "public/tone.wav"), wav);
 const next = resolve(root, "node_modules/next/dist/bin/next");
 const server = spawn(process.execPath, [next, "dev", "--hostname", "127.0.0.1", "--port", "3124"], {
   cwd,
-  env: { ...process.env, NEXT_PUBLIC_DISCORD_USER_ID: "100000000000000001" },
   stdio: "inherit",
 });
 for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => server.kill());

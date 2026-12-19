@@ -37,10 +37,55 @@ export function NavigationMenu({
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const desktopNav = useRef<HTMLElement>(null);
+  const indicator = useRef<HTMLSpanElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closingFor = useRef<Section | null>(null);
   const restore = useRef<(() => void) | null>(null);
   const mobile = useMedia("(max-width: 680px)");
+
+  useEffect(() => {
+    const nav = desktopNav.current;
+    const highlight = indicator.current;
+    if (!nav || !highlight || mobile) return;
+
+    let frame = 0;
+
+    function positionIndicator() {
+      if (!nav || !highlight) return;
+      const link = nav.querySelector<HTMLAnchorElement>('a:hover')
+        ?? nav.querySelector<HTMLAnchorElement>('a:focus-visible')
+        ?? nav.querySelector<HTMLAnchorElement>('a[aria-current="location"]');
+      if (!link?.offsetWidth) return;
+      highlight.style.width = `${link.offsetWidth}px`;
+      highlight.style.transform = `translateX(${link.offsetLeft}px)`;
+      nav.querySelector("a[data-highlighted]")?.removeAttribute("data-highlighted");
+      link.dataset.highlighted = "true";
+      nav.dataset.indicatorReady = "true";
+    }
+
+    function afterFocus() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(positionIndicator);
+    }
+
+    positionIndicator();
+    const observer = new ResizeObserver(positionIndicator);
+    observer.observe(nav);
+    for (const link of nav.querySelectorAll("a")) observer.observe(link);
+    nav.addEventListener("pointerover", positionIndicator);
+    nav.addEventListener("pointerleave", positionIndicator);
+    nav.addEventListener("focusin", positionIndicator);
+    nav.addEventListener("focusout", afterFocus);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      nav.removeEventListener("pointerover", positionIndicator);
+      nav.removeEventListener("pointerleave", positionIndicator);
+      nav.removeEventListener("focusin", positionIndicator);
+      nav.removeEventListener("focusout", afterFocus);
+    };
+  }, [active, mobile]);
 
   useEffect(() => {
     const panel = dialog.current;
@@ -136,6 +181,18 @@ export function NavigationMenu({
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return;
     event.preventDefault();
+    if (!performance && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const label = event.currentTarget.querySelector<HTMLElement>(".header-link-label");
+      label?.getAnimations?.().forEach((animation) => animation.cancel());
+      label?.animate?.(
+        [
+          { transform: "scale(1)" },
+          { transform: "scale(1.1)", offset: 0.4 },
+          { transform: "scale(1)" },
+        ],
+        { duration: 260, easing: "ease-out" },
+      );
+    }
     action();
   }
 
@@ -152,6 +209,7 @@ export function NavigationMenu({
             <Image src={profile.logo} width={92} height={35} alt="" priority />
           </a>
           <nav className="header-nav" aria-label={t.menu} ref={desktopNav}>
+            <span className="header-nav-indicator" ref={indicator} aria-hidden="true" />
             {sections.map((section) => (
               <a
                 key={section}
@@ -159,7 +217,7 @@ export function NavigationMenu({
                 aria-current={section === active ? "location" : undefined}
                 onClick={(event) => follow(event, () => navigate(section))}
               >
-                {t.nav[section]}
+                <span className="header-link-label">{t.nav[section]}</span>
               </a>
             ))}
           </nav>
@@ -217,7 +275,7 @@ export function NavigationMenu({
                     onClick={(event) => follow(event, () => close(section))}
                   >
                     <span className="eyebrow">0{index + 1}</span>
-                    <span>{t.nav[section]}</span>
+                    <span className="header-link-label">{t.nav[section]}</span>
                     <ArrowUpRight size={25} />
                   </a>
                 </li>

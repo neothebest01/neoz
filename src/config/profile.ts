@@ -16,7 +16,6 @@ type Profile = {
   skills: string[];
   tools: string[];
   goals: Localized;
-  discordId?: string;
 };
 
 export const profile: Profile = {
@@ -50,5 +49,4 @@ export const profile: Profile = {
     en: "I want to keep learning, improve my programming skills, and build products that reflect who I am. My goal is to become a full-stack developer who can turn creative ideas into useful products with real-world value.",
     vi: "Không ngừng học hỏi, nâng cao kỹ năng lập trình và phát triển những sản phẩm mang dấu ấn cá nhân. Mình hướng tới việc trở thành một full-stack developer, có khả năng biến những ý tưởng sáng tạo thành các sản phẩm hữu ích và có giá trị thực tế.",
   },
-  discordId: process.env.NEXT_PUBLIC_DISCORD_USER_ID ?? "672624560126033952",
 };

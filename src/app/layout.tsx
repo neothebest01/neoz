@@ -4,6 +4,7 @@ import "@fontsource/jetbrains-mono/500.css";
 import "@fontsource/jetbrains-mono/600.css";
 import "@fontsource/jetbrains-mono/700.css";
 import "@fontsource/noto-sans-jp/700.css";
+import { SiteLoader } from "@/components/layout/SiteLoader";
 import { defaultLocale } from "@/config/copy";
 import { indexable, site } from "@/config/site";
 import "./globals.css";
@@ -39,14 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang={defaultLocale}>
       <body>
-        <div className="site-loader" aria-hidden="true">
-          <div className="site-loader-mark">
-            <div className="site-loader-name" lang="ja">
-              {Array.from(site.japaneseBrand, (character) => <span key={character}>{character}</span>)}
-            </div>
-            <div className="site-loader-track"><span /></div>
-          </div>
-        </div>
+        <SiteLoader brand={site.japaneseBrand} />
         {children}
       </body>
     </html>

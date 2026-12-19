@@ -1,0 +1,58 @@
+.site-header { position: fixed; inset: 0 0 auto; z-index: 50; height: var(--header); display: grid; align-items: center; pointer-events: none; }
+.header-inner {
+  width: min(100% - 2 * var(--gutter), 760px);
+  height: calc(100% - 16px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-inline: clamp(12px, 2.5vw, 22px);
+  border: 1px solid #ffffff29;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff12, transparent 80%), #101010bd;
+  backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px #ffffff1f, 0 10px 28px #0007;
+  pointer-events: auto;
+  transition: background-color .24s, border-color .24s, box-shadow .24s;
+}
+.site-header-raised .header-inner { background-color: #0b0b0be6; border-color: #ffffff35; box-shadow: inset 0 1px #ffffff21, 0 14px 34px #0009; }
+.brand { display: inline-grid; place-items: center; min-height: 44px; }
+.brand img { width: 92px; height: auto; }
+.menu-button { display: grid; place-content: center; gap: 5px; width: 48px; height: 48px; color: white; }
+.menu-button span { width: 24px; height: 1px; background: currentColor; transition: transform .45s var(--ease), opacity .3s; }
+.menu-button:hover span:nth-child(2) { transform: translateX(-3px); }
+.mobile-menu-button { display: none; }
+.header-nav {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: clamp(3px, .65vw, 9px);
+  padding: 4px;
+}
+.header-nav-indicator {
+  position: absolute;
+  inset: 4px auto 4px 0;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff, #dedede);
+  box-shadow: inset 0 1px #fff, 0 1px 9px #ffffff24;
+  pointer-events: none;
+}
+.header-nav[data-indicator-ready] .header-nav-indicator { transition: transform .32s var(--ease), width .32s var(--ease); }
+.header-nav a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  padding: 0 clamp(10px, 1.35vw, 20px);
+  border-radius: 999px;
+  color: #c5c5c5;
+  font: 600 .86rem/1 var(--mono);
+  white-space: nowrap;
+  transition: color .18s;
+}
+.header-nav a[aria-current="location"] { background: #e7e7e7; color: #111; }
+.header-nav[data-indicator-ready] a[aria-current="location"] { background: transparent; color: #c5c5c5; }
+.header-nav[data-indicator-ready] a[data-highlighted] { color: #111; }
+.header-link-label { width: fit-content; max-width: 100%; }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ProjectDetails } from "@/components/sections/ProjectDetails";
+import { ProjectDetails } from "@/components/projects/ProjectDetails";
 import { defaultLocale } from "@/config/copy";
 import { projectPath, projects } from "@/config/projects";
 import { site } from "@/config/site";
